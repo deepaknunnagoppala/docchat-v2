@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: docchat
+  labels:
+    name: docchat
+    environment: production

@@ -1,0 +1,28 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: docchat
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - secret.yaml
+  - postgres.yaml
+  - redis.yaml
+  - qdrant.yaml
+  - minio.yaml
+  - backend.yaml
+  - worker.yaml
+  - frontend.yaml
+  - ingress.yaml
+
+commonLabels:
+  app.kubernetes.io/name: docchat
+  app.kubernetes.io/version: "0.1.0"
+  app.kubernetes.io/part-of: docchat-ai
+
+images:
+  - name: docchat/backend
+    newTag: "latest"
+  - name: docchat/frontend
+    newTag: "latest"

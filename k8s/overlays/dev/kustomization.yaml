@@ -1,0 +1,67 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: docchat-dev
+
+resources:
+  - ../../base
+
+commonLabels:
+  environment: development
+
+patches:
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: backend
+      spec:
+        replicas: 1
+        template:
+          spec:
+            containers:
+              - name: backend
+                resources:
+                  requests:
+                    memory: "256Mi"
+                    cpu: "100m"
+                  limits:
+                    memory: "512Mi"
+                    cpu: "500m"
+    target:
+      kind: Deployment
+      name: backend
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: worker
+      spec:
+        replicas: 0
+    target:
+      kind: Deployment
+      name: worker
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: frontend
+      spec:
+        replicas: 1
+    target:
+      kind: Deployment
+      name: frontend
+
+configMapGenerator:
+  - name: docchat-config
+    behavior: merge
+    literals:
+      - ENVIRONMENT=development
+      - LOG_FORMAT=console
+      - LOG_LEVEL=DEBUG
+
+images:
+  - name: docchat/backend
+    newTag: "dev"
+  - name: docchat/frontend
+    newTag: "dev"

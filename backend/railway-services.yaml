@@ -1,0 +1,81 @@
+# Railway Additional Services Configuration
+# Add these as separate services in your Railway project
+#
+# In Railway Dashboard: Project → New Service → Database → Add PostgreSQL
+# In Railway Dashboard: Project → New Service → Database → Add Redis
+# In Railway Dashboard: Project → New Service → Docker Image → Add Qdrant
+# In Railway Dashboard: Project → New Service → Docker Image → Add MinIO
+
+# ============================================================
+# QDRANT VECTOR DATABASE (Docker service)
+# ============================================================
+# Service Name: qdrant
+# Docker Image: qdrant/qdrant:latest
+# Port: 6333
+# Variables:
+#   QDRANT__SERVICE__HTTP_PORT=6333
+#   QDRANT__STORAGE__STORAGE_PATH=/qdrant/storage
+# Volumes:
+#   /qdrant/storage (persistent volume)
+
+# Railway service configuration for Qdrant:
+# {
+#   "name": "qdrant",
+#   "image": "qdrant/qdrant:latest",
+#   "port": 6333,
+#   "variables": {
+#     "QDRANT__SERVICE__HTTP_PORT": "6333",
+#     "QDRANT__STORAGE__STORAGE_PATH": "/qdrant/storage"
+#   },
+#   "volumes": ["/qdrant/storage"]
+# }
+
+# ============================================================
+# MINIO OBJECT STORAGE (Docker service)
+# ============================================================
+# Service Name: minio
+# Docker Image: minio/minio:latest
+# Command: server /data --console-address ":9001"
+# Ports: 9000 (API), 9001 (Console)
+# Variables:
+#   MINIO_ROOT_USER=minioadmin
+#   MINIO_ROOT_PASSWORD=minioadmin  # Change in production!
+#   MINIO_BROWSER=off
+# Volumes:
+#   /data (persistent volume)
+
+# Railway service configuration for MinIO:
+# {
+#   "name": "minio",
+#   "image": "minio/minio:latest",
+#   "command": "server /data --console-address \":9001\"",
+#   "port": 9000,
+#   "variables": {
+#     "MINIO_ROOT_USER": "minioadmin",
+#     "MINIO_ROOT_PASSWORD": "minioadmin",
+#     "MINIO_BROWSER": "off"
+#   },
+#   "volumes": ["/data"]
+# }
+
+# ============================================================
+# AFTER ADDING SERVICES, UPDATE BACKEND VARIABLES:
+# ============================================================
+# In Railway backend service Variables tab, add:
+#
+# QDRANT_URL = "http://qdrant.railway.internal:6333"
+# QDRANT_API_KEY = ""  # Optional, leave empty if no auth
+#
+# MINIO_ENDPOINT = "http://minio.railway.internal:9000"
+# MINIO_ACCESS_KEY = "minioadmin"
+# MINIO_SECRET_KEY = "minioadmin"
+# MINIO_BUCKET = "docchat-documents"
+# MINIO_SECURE = "false"
+#
+# REDIS_URL = "redis://redis.railway.internal:6379/0"  # Auto-injected by Railway Redis
+#
+# DATABASE_URL = "postgresql+asyncpg://..."  # Auto-injected by Railway PostgreSQL
+#
+# JWT_SECRET_KEY = "generate-with: openssl rand -hex 32"
+# GROQ_API_KEY = "your-groq-api-key"  # Get from https://console.groq.com
+# FRONTEND_URL = "https://your-username.github.io/docchat-v2"

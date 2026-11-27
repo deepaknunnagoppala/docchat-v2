@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: docchat
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+        - name: worker
+          image: docchat/backend:latest
+          imagePullPolicy: Always
+          command: ["python", "-m", "arq", "app.worker.main", "WorkerSettings"]
+          envFrom:
+            - configMapRef:
+                name: docchat-config
+            - secretRef:
+                name: docchat-secrets
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "1000m"
+            limits:
+              memory: "2Gi"
+              cpu: "2000m"
+          readinessProbe:
+            exec:
+              command: ["python", "-c", "import redis; r=redis.from_url('redis://:$(REDIS_PASSWORD)@redis:6379/0'); r.ping()"]
+            initialDelaySeconds: 10
+            periodSeconds: 30
+---
+# KEDA ScaledObject for queue-based autoscaling
+# Requires KEDA operator installed in cluster
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: worker-scaledobject
+  namespace: docchat
+spec:
+  scaleTargetRef:
+    name: worker
+  pollingInterval: 30
+  cooldownPeriod: 300
+  minReplicaCount: 0
+  maxReplicaCount: 10
+  triggers:
+    - type: redis
+      metadata:
+        address: "redis://redis:6379"
+        listName: "arq:queue:docchat:queue"
+        listLength: "10"
+        passwordFromEnv: "REDIS_PASSWORD"

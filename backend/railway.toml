@@ -1,0 +1,85 @@
+# Railway deployment configuration for DocChat Backend
+# This file tells Railway how to build and run the service
+
+[build]
+# Use Dockerfile for build
+builder = "dockerfile"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+# Health check endpoint
+healthcheckPath = "/health"
+healthcheckTimeout = 100
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 3
+
+# Resource limits (free tier friendly)
+[resources]
+memoryLimit = 512  # MB
+cpuLimit = 0.5     # vCPU
+
+# Environment variables that will be set in Railway dashboard
+# DO NOT put secrets here - set them in Railway's Variables tab
+[variables]
+ENVIRONMENT = "production"
+DEBUG = "false"
+API_PREFIX = "/api/v1"
+HOST = "0.0.0.0"
+PORT = "8000"
+
+# CORS - will be overridden by FRONTEND_URL in Railway
+CORS_ORIGINS = "https://your-username.github.io"
+
+# Database - Railway provides PostgreSQL automatically
+# DATABASE_URL will be auto-injected when you add PostgreSQL service
+
+# Redis - Railway provides Redis automatically
+# REDIS_URL will be auto-injected when you add Redis service
+
+# Qdrant - Add as a separate Railway service (see below)
+# QDRANT_URL = "http://qdrant:6333"
+
+# MinIO - Add as a separate Railway service (see below)
+# MINIO_ENDPOINT = "http://minio:9000"
+
+# LLM Provider - Use Groq (free tier available)
+LLM_PROVIDER = "groq"
+GROQ_MODEL = "openai/gpt-oss-120b"
+GROQ_TEMPERATURE = "0.2"
+GROQ_MAX_TOKENS = "4096"
+
+# Embeddings (runs locally in container)
+EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+EMBEDDING_DEVICE = "cpu"
+EMBEDDING_BATCH_SIZE = "32"
+EMBEDDING_NORMALIZE = "true"
+EMBEDDING_DIMENSION = "384"
+
+# Reranker (runs locally in container)
+RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+RERANKER_DEVICE = "cpu"
+RERANKER_BATCH_SIZE = "16"
+RERANKER_TOP_K = "50"
+RERANKER_FINAL_K = "8"
+
+# Retrieval settings
+RETRIEVAL_DENSE_TOP_K = "50"
+RETRIEVAL_SPARSE_TOP_K = "50"
+RETRIEVAL_HYBRID_FUSION = "rrf"
+RETRIEVAL_RRF_K = "60"
+
+# Ingestion settings
+CHUNK_SIZE = "800"
+CHUNK_OVERLAP = "150"
+MAX_FILE_SIZE_MB = "50"
+
+# Worker settings
+WORKER_CONCURRENCY = "2"
+WORKER_QUEUE_NAME = "docchat:queue"
+
+# Observability
+LOG_LEVEL = "INFO"
+LOG_FORMAT = "json"
+
+# Frontend URL for CORS (set after frontend deployment)
+FRONTEND_URL = "https://your-username.github.io/docchat-v2"

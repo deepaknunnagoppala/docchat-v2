@@ -1,0 +1,56 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: docchat-staging
+
+resources:
+  - ../../base
+
+commonLabels:
+  environment: staging
+
+patches:
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: backend
+      spec:
+        replicas: 2
+    target:
+      kind: Deployment
+      name: backend
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: worker
+      spec:
+        replicas: 1
+    target:
+      kind: Deployment
+      name: worker
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: frontend
+      spec:
+        replicas: 1
+    target:
+      kind: Deployment
+      name: frontend
+
+configMapGenerator:
+  - name: docchat-config
+    behavior: merge
+    literals:
+      - ENVIRONMENT=staging
+      - LOG_FORMAT=json
+      - LOG_LEVEL=INFO
+
+images:
+  - name: docchat/backend
+    newTag: "staging"
+  - name: docchat/frontend
+    newTag: "staging"
